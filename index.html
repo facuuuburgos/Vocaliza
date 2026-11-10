@@ -89,7 +89,6 @@ body.playing .logo .q{animation:sway 1.6s ease-in-out infinite}
 @keyframes itemIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .item .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .item .nm{font-weight:700;font-size:15.5px}
-.item .pt{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .no{font-size:12.5px;color:var(--warn);font-weight:600}
 .item .num{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;width:20px;flex:none}
 .item[aria-current="true"]{border-color:var(--felt);background:var(--felt-soft)}
@@ -383,7 +382,7 @@ body.playing .art .note{display:none}
    los alumnos vean el aviso "Vocaliza se actualizó" y para comprobar
    qué versión tiene cada uno (aparece al pie de "Mi rango").
    ===================================================================== */
-const VERSION = '2.2';
+const VERSION = '2.3';
 
 /* =====================================================================
    ESCALAS — para agregar o cambiar una, editá esta lista.
@@ -892,10 +891,9 @@ function renderList() {
     const ok = fits(sc);
     const it = document.createElement('button'); it.type = 'button'; it.className = 'item' + (ok ? '' : ' off');
     it.style.setProperty('--i', i);
-    it.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="tx"><span class="nm"></span><span class="pt"></span>' +
+    it.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="tx"><span class="nm"></span>' +
       (ok ? '' : '<span class="no">' + T('outOfRange') + '</span>') + '</span><span class="eq"><i></i><i></i><i></i><i></i></span>';
     it.querySelector('.nm').textContent = scName(sc);
-    it.querySelector('.pt').textContent = sc.notas.map(n => pc(n.off) + (n.beats > 1 ? ' —' : '')).join(' ');
     it.addEventListener('click', () => { selectScale(i, true); setOpen(true); });
     gEl.appendChild(it);
   });
