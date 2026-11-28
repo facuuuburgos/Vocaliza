@@ -382,7 +382,7 @@ body.playing .art .note{display:none}
    los alumnos vean el aviso "Vocaliza se actualizó" y para comprobar
    qué versión tiene cada uno (aparece al pie de "Mi rango").
    ===================================================================== */
-const VERSION = '2.3';
+const VERSION = '2.4';
 
 /* =====================================================================
    ESCALAS — para agregar o cambiar una, editá esta lista.
@@ -1086,6 +1086,7 @@ $('verTx').textContent = T('version') + VERSION;
   const I = {
     share: '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7.5 10.5H6a1.5 1.5 0 0 0-1.5 1.5v7.5A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg></span>',
     add: '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></span>',
+    bar: '<span class="ico" style="width:46px"><svg viewBox="0 0 34 20" style="width:30px;height:18px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="1.5" y="3" width="31" height="14" rx="7"/><path d="M10 10h14"/></svg></span>',
     dots: '<span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18" cy="12" r="1.9"/></svg></span>',
     kebab: '<span class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="6" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18" r="1.9"/></svg></span>',
     burger: '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></span>',
@@ -1109,21 +1110,30 @@ $('verTx').textContent = T('version') + VERSION;
     if (isIOS) {
       const device = isIPad ? 'iPad' : 'iPhone';
       if (iosBrowser === 'Safari') {
-        const newSafari = safariVer >= 26 && !isIPad;
+        // Cada versión de Safari esconde el botón Compartir en un lugar distinto:
+        //  · hasta Safari 18: botón Compartir en la barra de abajo
+        //  · Safari 26: dentro del botón ⋯ (abajo a la derecha)
+        //  · Safari 27 en adelante: manteniendo apretada la barra de dirección
+        const safari27 = safariVer >= 27 && !isIPad;
+        const safari26 = safariVer === 26 && !isIPad;
+        const direct = L(' Si en tu barra ya aparece el botón ' + I.share + ', tocalo directo.', ' If you already see the ' + I.share + ' button in your bar, just tap it.');
         return {
           title: L('Instalá Vocaliza en tu ', 'Install Vocaliza on your ') + device,
           lead: L('Agregala a tu pantalla de inicio y se abre como cualquier otra app. Son tres toques.', 'Add it to your Home Screen and it opens like any other app. It takes three taps.'),
           steps: [
-            newSafari
-              ? L('Tocá ' + I.dots + ' abajo a la derecha y después ' + I.share + ' ' + B('Compartir') + '.',
-                  'Tap ' + I.dots + ' at the bottom right, then ' + I.share + ' ' + B('Share') + '.')
+            safari27
+              ? L('Mantené apretada la ' + I.bar + ' ' + B('barra de dirección') + ' (abajo, donde se ve la página) hasta que se abra un menú, y tocá ' + I.share + ' ' + B('Compartir') + '.' + direct,
+                  'Press and hold the ' + I.bar + ' ' + B('address bar') + ' (at the bottom, where the page name is) until a menu opens, then tap ' + I.share + ' ' + B('Share') + '.' + direct)
+            : safari26
+              ? L('Tocá ' + I.dots + ' abajo a la derecha y después ' + I.share + ' ' + B('Compartir') + '.' + direct,
+                  'Tap ' + I.dots + ' at the bottom right, then ' + I.share + ' ' + B('Share') + '.' + direct)
               : L('Tocá el botón ' + I.share + ' ' + B('Compartir') + (isIPad ? ' arriba a la derecha.' : ' en la barra de abajo. Si no ves la barra, tocá una vez cerca del borde de abajo de la pantalla.'),
                   'Tap the ' + I.share + ' ' + B('Share') + ' button' + (isIPad ? ' at the top right.' : " in the bottom bar. If you don't see the bar, tap once near the bottom edge of the screen.")),
             L('Bajá un poco y tocá ' + I.add + ' ' + B('Agregar a inicio') + '.', 'Scroll down a little and tap ' + I.add + ' ' + B('Add to Home Screen') + '.'),
             L('Dejá activado ' + B('Abrir como app web') + ' si aparece, y tocá ' + B('Agregar') + '. Listo: abrí Vocaliza desde el ícono nuevo.',
               'Leave ' + B('Open as Web App') + ' turned on if you see it, and tap ' + B('Add') + '. Done: open Vocaliza from the new icon.')
           ],
-          pointer: isIPad ? { dir: 'up', right: 70 } : (newSafari ? { dir: 'down', right: 34 } : { dir: 'down', center: true })
+          pointer: isIPad ? { dir: 'up', right: 70 } : (safari26 ? { dir: 'down', right: 34 } : { dir: 'down', center: true })
         };
       }
       return {
